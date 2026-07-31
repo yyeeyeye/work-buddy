@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+
+  vocabDecks VocabDeck[]
+  vocabCards VocabCard[]
+  dailyPlans DailyPlan[]
+}
+
+model VocabDeck {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  sourceTag String?
+  dayTag    String?
+  createdAt DateTime @default(now())
+
+  cards VocabCard[]
+}
+
+model VocabCard {
+  id     String     @id @default(cuid())
+  userId String
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deckId String?
+  deck   VocabDeck? @relation(fields: [deckId], references: [id], onDelete: SetNull)
+
+  term            String
+  partOfSpeech    String?
+  meaningCn       String
+  exampleSentence String?
+
+  // SM-2 风格间隔重复状态
+  easeFactor     Float     @default(2.5)
+  intervalDays   Int       @default(0)
+  repetitions    Int       @default(0)
+  dueAt          DateTime  @default(now())
+  lastReviewedAt DateTime?
+  memoryStrength Float     @default(0)
+
+  reviews   ReviewLog[]
+  createdAt DateTime    @default(now())
+
+  @@unique([userId, term])
+}
+
+model ReviewLog {
+  id         String    @id @default(cuid())
+  cardId     String
+  card       VocabCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  rating     String
+  reviewedAt DateTime  @default(now())
+}
+
+model DailyPlan {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime
+  constraints String?
+  createdAt   DateTime @default(now())
+
+  tasks      PlanTask[]
+  reflection DailyReflection?
+
+  @@unique([userId, date])
+}
+
+model PlanTask {
+  id            String    @id @default(cuid())
+  planId        String
+  plan          DailyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  title         String
+  category       String?
+  startTime     DateTime?
+  endTime       DateTime?
+  estimatedMins Int?
+  actualMins    Int?
+  status        String    @default("pending")
+  sortOrder     Int       @default(0)
+}
+
+model DailyReflection {
+  id          String   @id @default(cuid())
+  planId      String   @unique
+  plan        DailyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  overallNote String?
+  createdAt   DateTime @default(now())
+}

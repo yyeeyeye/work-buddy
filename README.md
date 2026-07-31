@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# work buddy
 
-## Getting Started
+个人定制的日程 + 背单词 + AI 排程助手。给个别几个人用，不做成大产品。
 
-First, run the development server:
+## 核心模块
+
+- **背单词 SRS**：上传单词 PDF，Claude 结构化解析成词条；SM-2 风格的间隔重复抽查（记住 / 模糊 / 没记住）。
+- **AI 日程规划**：输入可用时间段、任务量（课程数、单词量）、想做的事，Claude 生成当天日程；每天结束手动复盘，复盘数据反哺后续排程的时长预估。
+- **今日待办**：登录后的仪表盘，展示待复习单词数和今日日程。
+
+日历/提醒本轮明确不做（详见项目讨论）：提醒推送留到之后视需要再加（短信/邮件/电话），这一版只做网站内的"今日待办"视图。
+
+## 技术栈
+
+Next.js (App Router, TypeScript) + Prisma + SQLite + NextAuth (credentials) + Anthropic SDK。
+
+## 开始使用
 
 ```bash
+cp .env.example .env
+# 填入 ANTHROPIC_API_KEY 和 AUTH_SECRET（随便生成一个随机字符串即可）
+
+npx prisma migrate dev
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+打开 http://localhost:3000，先注册一个账号。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 数据模型
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `User` — 账号
+- `VocabDeck` / `VocabCard` / `ReviewLog` — 单词表、单词卡片（含 SM-2 状态）、每次抽查记录
+- `DailyPlan` / `PlanTask` / `DailyReflection` — 每日日程、任务、复盘
 
-## Learn More
+## 已知限制 / 后续可做
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- PDF 解析目前走文本提取（`pdf-parse`）+ Claude 结构化抽取，遇到复杂多栏排版可能需要升级为"页面截图 + 视觉模型识别"的方案。
+- 提醒推送（上课前提醒等）未实现，v2 可考虑短信/邮件，或更硬核的电话提醒（Twilio）。
+- 完成度反馈目前是手动打卡，暂不做自动行为推断。
