@@ -16,6 +16,7 @@ export async function NavBar() {
             <Link href="/vocab">背单词</Link>
             <Link href="/vocab/upload">导入单词</Link>
             <Link href="/plan">AI 排程</Link>
+            {session.user.isAdmin && <Link href="/admin/users">账号管理</Link>}
           </>
         )}
       </div>

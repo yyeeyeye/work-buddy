@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -64,7 +63,7 @@ export default function LoginPage() {
         </button>
       </form>
       <p className="text-sm text-gray-500">
-        没有账号？<Link href="/register" className="underline">注册</Link>
+        没有账号？找管理员给你开一个。
       </p>
     </div>
   );

@@ -24,11 +24,17 @@ npx prisma migrate dev
 npm run dev
 ```
 
-打开 http://localhost:3000，先注册一个账号。
+**没有公开注册入口**，账号只能由管理员开。第一个管理员账号用脚本创建：
+
+```bash
+ADMIN_EMAIL=me@example.com ADMIN_PASSWORD=xxxxxxxx npm run create-admin
+```
+
+用这个账号登录后，导航栏会出现"账号管理"，在那里给其他人开账号（邮箱+初始密码），把密码告诉对方即可。
 
 ## 数据模型
 
-- `User` — 账号
+- `User`（含 `isAdmin`）— 账号
 - `VocabDeck` / `VocabCard` / `ReviewLog` — 单词表、单词卡片（含 SM-2 状态）、每次抽查记录
 - `DailyPlan` / `PlanTask` / `DailyReflection` — 每日日程、任务、复盘
 
